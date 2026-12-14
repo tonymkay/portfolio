@@ -5,13 +5,15 @@
  * a white number circle, joined by a dotted S-curve with a ringed node at the
  * inner end of every pill.
  *
- * Hover: the pill pops forward, the rest blurs back, and a small detail card
- * (goal + the tools used) opens in the empty space beside the pill.
+ * Hover: the pill pops forward, the rest blurs back, and the same pill grows
+ * downward to reveal its goal + the tools used. One element, no separate card.
  *
- * Props: { id, navTitle, intro, steps: [{ title, objective, tools: [{ name, role }], output }] }
+ * Props: { id, navTitle, intro, steps: [{ title, objective, tools: [{ name, role }] }] }
+ * Tool logos come from data/toolLogos.js (keyed by tool name).
  */
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { toolLogos } from '../../data/toolLogos'
 import styles from './ProcessZigzag.module.css'
 
 // Muted tints of the site palette on the dark page (solid, so the dotted line
@@ -60,7 +62,6 @@ export default function ProcessZigzag({ id, navTitle, intro, steps }) {
             const onRight = i % 2 === 0 // even → pill on the right, odd → on the left
             const nodeX = onRight ? near : far
             const nextX = onRight ? far : near
-            const toolLine = step.tools.map((t) => t.name).join(' · ')
 
             return (
               <li
@@ -90,39 +91,51 @@ export default function ProcessZigzag({ id, navTitle, intro, steps }) {
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <span className={styles.num}>{pad(i + 1)}</span>
-                  <div className={styles.text}>
-                    <h3 className={styles.title}>{step.title}</h3>
-                    <p className={styles.tools}>{toolLine}</p>
-                    <p className={styles.output}>
-                      <span className={styles.label}>Output</span> {step.output}
-                    </p>
+                  <div className={styles.head}>
+                    <span className={styles.num}>{pad(i + 1)}</span>
+                    <div className={styles.text}>
+                      <h3 className={styles.title}>{step.title}</h3>
+
+                      {/* One goal slot: simplified at rest, full on hover */}
+                      <div className={`${styles.fold} ${styles.foldShort}`} aria-hidden="true">
+                        <div className={styles.foldClip}>
+                          <p className={styles.goal}>{step.shortGoal}</p>
+                        </div>
+                      </div>
+                      <div className={`${styles.fold} ${styles.foldFull}`}>
+                        <div className={styles.foldClip}>
+                          <p className={styles.goal}>{step.objective}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tool logos — folded inside the pill, revealed as it grows on hover */}
+                  <div className={styles.more}>
+                    <div className={styles.moreClip}>
+                      <div className={styles.moreBody}>
+                        <span className={styles.label}>
+                          {step.tools.length > 1 ? 'Tools' : 'Tool'}
+                        </span>
+                        <ul className={styles.toolList}>
+                          {step.tools.map((t) => (
+                            <li key={t.name} className={styles.tool}>
+                              <span className={styles.logo} aria-hidden="true">
+                                {toolLogos[t.name]
+                                  ? <img src={toolLogos[t.name]} alt="" />
+                                  : t.name.charAt(0)}
+                              </span>
+                              <span>
+                                <span className={styles.toolName}>{t.name}</span>
+                                <span className={styles.toolRole}>{t.role}</span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
-
-                {/* Detail card — opens in the empty space beside the pill on hover */}
-                <aside
-                  className={`${styles.card} ${onRight ? styles.cardLeft : styles.cardRight}`}
-                  style={{ borderColor: tone.edge }}
-                >
-                  <span className={styles.label}>Goal</span>
-                  <p className={styles.goal}>{step.objective}</p>
-
-                  <span className={`${styles.label} ${styles.labelGap}`}>
-                    {step.tools.length > 1 ? 'Tools' : 'Tool'}
-                  </span>
-                  <ul className={styles.toolList}>
-                    {step.tools.map((t) => (
-                      <li key={t.name} className={styles.tool}>
-                        <span className={styles.mono} aria-hidden="true">{t.name.charAt(0)}</span>
-                        <span>
-                          <span className={styles.toolName}>{t.name}</span>
-                          <span className={styles.toolRole}>{t.role}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </aside>
               </li>
             )
           })}

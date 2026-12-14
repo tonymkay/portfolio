@@ -85,27 +85,37 @@
 /* ── Pill ── */
 .pill {
   position: absolute;
-  top: 50%;
-  translate: 0 -50%;
+  top: 0;
   z-index: 1;
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
+  flex-direction: column;
+  box-sizing: border-box;
   width: 58%;
   min-height: 100%;
   border-radius: 5rem;
   border: 1px solid var(--ux-line, rgba(255, 255, 255, 0.2));
   color: var(--ux-text, #fff);
-  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+  /* Scale around the header's centre so the number and title never drift as the pill grows */
+  transform-origin: 50% calc(var(--row-h) / 2);
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease,
+    border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pill.pillRight {
-  right: 0;
-  padding: 1rem 2.25rem 1rem 1rem;
+.pill.pillRight { right: 0; }
+.pill.pillLeft  { left: 0; }
+
+/* Header row (number + title) — always the full row height, so it never moves */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  box-sizing: border-box;
+  min-height: calc(var(--row-h) - 2px);
 }
 
-.pill.pillLeft {
-  left: 0;
+.pillRight .head { padding: 1rem 2.25rem 1rem 1rem; }
+
+.pillLeft .head {
   flex-direction: row-reverse;
   padding: 1rem 1rem 1rem 2.25rem;
 }
@@ -130,7 +140,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
   text-align: left;
 }
 
@@ -142,19 +151,32 @@
   color: var(--ux-text, #fff);
 }
 
-.tools {
+/* One goal slot: the simplified goal at rest, the full goal on hover */
+.fold {
+  align-self: stretch;
+  display: grid;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.foldShort { grid-template-rows: 1fr; }
+.foldFull  { grid-template-rows: 0fr; }
+
+.foldClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.goal {
+  margin-top: 0.35rem;
   font-size: 0.9375rem;
   font-weight: 300;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.78);
+  transition: opacity 0.25s ease;
 }
 
-.output {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  line-height: 1.45;
-  color: var(--ux-muted, #9c9ca6);
-}
+.foldShort .goal { transition-duration: 0.15s; }
+.foldFull .goal  { opacity: 0; }
 
 .label {
   display: block;
@@ -165,49 +187,31 @@
   color: var(--ux-muted, #9c9ca6);
 }
 
-.output .label {
-  display: inline;
-  margin-right: 0.35rem;
-  opacity: 0.85;
+/* ── Details: tool logos, folded inside the pill — it grows downward on hover ── */
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Detail card: sits in the empty space beside the pill, hidden until hover ── */
-.card {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 31%;
-  padding: 1.15rem 1.25rem 1.25rem;
-  border: 1px solid var(--ux-line, rgba(255, 255, 255, 0.2));
-  border-radius: 1.25rem;
-  background: #2b2b31;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease, translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+.moreClip {
+  min-height: 0;
+  overflow: hidden;
 }
 
-.cardLeft  { left: 0;  translate: 14px -50%; }
-.cardRight { right: 0; translate: -14px -50%; }
-
-.goal {
-  margin-top: 0.4rem;
-  font-size: 0.875rem;
-  font-weight: 300;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.labelGap {
-  margin-top: 1rem;
-  padding-top: 0.9rem;
+.moreBody {
+  margin: 0 2rem;
+  padding: 1.15rem 0 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .toolList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  margin: 0.6rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.9rem 1rem;
+  margin: 0.7rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -218,17 +222,23 @@
   gap: 0.75rem;
 }
 
-.mono {
+.logo {
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
-  border: 1px solid var(--ring);
-  color: var(--ring);
+  background: #fff;
+  color: #1e2b3c;
   font-size: 0.75rem;
   font-weight: 500;
+}
+
+.logo img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
 }
 
 .toolName {
@@ -247,11 +257,11 @@
   color: var(--ux-muted, #9c9ca6);
 }
 
-/* ── Hover: pill pops forward, others blur back, detail card opens ── */
+/* ── Hover: pill pops forward, others blur back, the same pill grows to show goal + tools ── */
 @media (hover: hover) {
   .pill:hover {
     z-index: 3;
-    scale: 1.04;
+    scale: 1.02;
     border-color: rgba(255, 255, 255, 0.32) !important;
   }
 
@@ -259,31 +269,45 @@
     filter: blur(4px);
     opacity: 0.45;
   }
+}
 
-  .row:has(.pill:hover) .card {
+@media (hover: hover) and (min-width: 700px) {
+  .pill:hover { border-radius: 3rem; }
+  .pill:hover .more { grid-template-rows: 1fr; }
+
+  .pill:hover .foldShort { grid-template-rows: 0fr; }
+  .pill:hover .foldShort .goal { opacity: 0; }
+  .pill:hover .foldFull { grid-template-rows: 1fr; }
+
+  .pill:hover .foldFull .goal {
     opacity: 1;
-    translate: 0 -50%;
+    transition-delay: 0.12s;
+  }
+
+  .pill:hover .moreBody {
+    opacity: 1;
+    transition-delay: 0.12s;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .pill, .card { transition: none; }
+  .row, .pill, .more, .moreBody { transition: none; }
 }
 
-/* ── Narrow screens: no hover card, pills stay compact ── */
+/* ── Narrow screens: no hover details, pills stay compact ── */
 @media (max-width: 699px) {
   .inner { --gap: 1.75rem; --row-h: 10.5rem; }
 
-  .card { display: none; }
+  .more { display: none; }
 
   .pill {
     width: 88%;
-    gap: 1rem;
     border-radius: 3.5rem;
   }
 
-  .pill.pillRight { padding: 0.75rem 1.5rem 0.75rem 0.75rem; }
-  .pill.pillLeft  { padding: 0.75rem 0.75rem 0.75rem 1.5rem; }
+  .head { gap: 1rem; }
+  .pillRight .head { padding: 0.75rem 1.5rem 0.75rem 0.75rem; }
+  .pillLeft .head  { padding: 0.75rem 0.75rem 0.75rem 1.5rem; }
 
   .num {
     width: 3.5rem;
@@ -292,5 +316,4 @@
   }
 
   .tools { font-size: 0.8125rem; }
-  .output { font-size: 0.75rem; }
 }

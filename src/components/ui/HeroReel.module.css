@@ -1,0 +1,45 @@
+/* HeroReel.module.css - fills its positioned parent; 3 equal-height rows. */
+.reel {
+  --gap: 0.75rem;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  pointer-events: none;
+}
+
+/* Dark layer over the images so the headline stays readable */
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 36, 41, 0.95);   /* raise to dim the images more */
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: slide linear infinite;
+}
+
+.group {
+  display: flex;
+  gap: var(--gap);
+  padding-right: var(--gap);
+}
+
+/* Row height comes from the reel's height; width follows the image's ratio */
+.image {
+  --row: calc((100cqh - 2 * var(--gap)) / 3);
+  flex: none;
+  max-width: none;   /* a global img max-width would squash the row */
+  height: var(--row);
+  width: calc(var(--row) * var(--ratio));
+}
+
+@keyframes slide {
+  to { transform: translateX(-50%); }
+}

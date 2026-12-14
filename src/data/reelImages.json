@@ -1,0 +1,32 @@
+[
+  {
+    "file": "boma--cover.webp",
+    "project": "boma",
+    "ratio": 1.28
+  },
+  {
+    "file": "essa--cover.webp",
+    "project": "essa",
+    "ratio": 1.355
+  },
+  {
+    "file": "heri-africa--cover.webp",
+    "project": "heri-africa",
+    "ratio": 1.7083
+  },
+  {
+    "file": "klima-harvest--cover.webp",
+    "project": "klima-harvest",
+    "ratio": 1.7767
+  },
+  {
+    "file": "pataskills-app--cover.webp",
+    "project": "pataskills-app",
+    "ratio": 1.3017
+  },
+  {
+    "file": "pataskills-lms--cover.webp",
+    "project": "pataskills-lms",
+    "ratio": 1.5567
+  }
+]

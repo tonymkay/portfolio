@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import HeroReel from '../../components/ui/HeroReel'
+import DotField from '../../components/ui/DotField'
 import { siteContent } from '../../data/siteContent'
 import { getAllUxProjects } from '../../data/uxProjects'
 import { logosCategory, postersCategory } from '../../data/categoryFolders'
@@ -14,10 +17,10 @@ import styles from './Home.module.css'
 
 const { home, designer, images: pageImages } = siteContent
 
-// Order on Home: Klima, ESSA (UI/UX), then Logos, then Posters.
+// Order on Home: BOMA, ESSA, Klima (UI/UX), then Logos, then Posters.
 const uxById = Object.fromEntries(getAllUxProjects().map((p) => [p.id, p]))
 const folderProjects = [
-  ...['ux-klima', 'ux-essa']
+  ...['ux-boma', 'ux-essa', 'ux-klima']
     .map((id) => uxById[id])
     .filter(Boolean)
     .map((p) => ({ ...p, to: `/ui-ux/${p.slug}` })),
@@ -25,11 +28,25 @@ const folderProjects = [
   postersCategory,
 ]
 
+// The reel is mounted from tablet width up, so phones never download its images.
+const REEL_QUERY = '(min-width: 768px)'
+// Experiment: wave lines of dots that the cursor uncovers outside the video. false turns it off.
+const SHOW_DOTS = true
+
 export default function Home() {
   usePageTheme('dark')
 
+  const [showReel, setShowReel] = useState(() => window.matchMedia(REEL_QUERY).matches)
+  useEffect(() => {
+    const query = window.matchMedia(REEL_QUERY)
+    const update = () => setShowReel(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
   return (
     <div className={styles.page}>
+      {SHOW_DOTS && <DotField />}
 
       {/* ══════════════════════════════════════
           HERO — centered statement with a circular
@@ -43,6 +60,7 @@ export default function Home() {
         animate="visible"
         variants={motionPresets.staggerContainer}
       >
+        {showReel && <HeroReel />}
         <div className={`container ${styles.heroInner}`}>
 
           <Reveal variant="fadeIn" className={styles.heroEyebrowRow}>
@@ -82,7 +100,7 @@ export default function Home() {
           PROJECTS — header fades in, cards
           stagger up one by one
           ══════════════════════════════════════ */}
-      <ScrollRevealSection className={styles.projects} data-nav-title={home.projects.eyebrow}>
+      <ScrollRevealSection id="projects" className={styles.projects} data-nav-title={home.projects.eyebrow}>
         <div className={`container ${styles.sectionInner}`}>
 
           <Reveal variant="fadeIn" className={styles.sectionEyebrowRow}>

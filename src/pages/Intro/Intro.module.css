@@ -12,11 +12,32 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #242429;
   color: var(--ux-text);
 }
 
+/* Dark screen that carries the hero reel */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: #242429;
+}
+
+.reelBox {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Shrinks into the navbar pill on the way out */
+.pill {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+}
+
 .content {
+  position: relative;
   width: 100%;
   padding: 0 var(--container-x, 1.5rem);
 }

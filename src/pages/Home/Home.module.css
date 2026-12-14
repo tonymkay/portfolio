@@ -32,7 +32,33 @@
   padding: 6rem 0 2rem;
 }
 
+/* Tablet up: the page reaches up behind the fixed navbar so the reel starts at the
+   very top. It is .page that moves: its overflow-x would clip a child pulled above it.
+   The extra hero padding keeps the text where it was. */
+@media (min-width: 768px) {
+  .page {
+    margin-top: calc(-1 * var(--navbar-height));
+  }
+
+  .hero {
+    position: relative;
+    padding-top: calc(6rem + var(--navbar-height));
+  }
+
+  /* The hero, and so the reel, always fills the first screen (matches the Intro) */
+  .heroInner {
+    min-height: calc(100vh - 8rem - var(--navbar-height));
+  }
+}
+
+/* 16:10 once there is room for it; grows only if the text needs more height */
+@media (min-width: 1024px) {
+  .hero { aspect-ratio: 16 / 10; }
+}
+
 .heroInner {
+  position: relative;   /* stays above the reel */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -167,6 +193,8 @@
    2-col grid of large cards
    ══════════════════════════════════════════════ */
 .projects {
+  position: relative;
+  z-index: 1;   /* content sits above the cursor dots */
   padding: 4rem 0 6rem;
   background: transparent;
 }
