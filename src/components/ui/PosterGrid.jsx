@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setSheetOrigin } from '../../hooks/sheetOrigin'
 import {
+  GAP_ALLOWANCE,
   PINTEREST_GAP_ALLOWANCE,
   buildColumns,
   columnWidths,
@@ -23,7 +24,7 @@ import styles from './PosterGrid.module.css'
  */
 
 const FALLBACK_RATIO = 1.25
-const REVEAL_DELAY = 140 // ms between one poster appearing and the next
+const REVEAL_DELAY = 50 // ms between one poster appearing and the next
 const PLACEHOLDER_RATIOS = [1.4, 1.2, 1.5]
 
 /** height / width from the first bytes of a WebP or PNG file, or null. */
@@ -102,6 +103,7 @@ function useRatios(projects) {
 
   useEffect(() => {
     let cancelled = false
+    setRatios(null)
     Promise.all(projects.map((p) => probeRatio(p.coverImage))).then((list) => {
       if (cancelled) return
       const map = {}
@@ -118,26 +120,48 @@ function useRatios(projects) {
   return ratios
 }
 
-function Tile({ project, ratio, visible, replace }) {
+function Tile({ project, ratio, visible, replace, linkable, basePath, solid }) {
+  const className = `${styles.tile} ${solid ? styles.solid : ''} ${visible ? styles.loaded : ''}`
+  const style = { aspectRatio: `1 / ${ratio}` }
+  const image = visible && (
+    <img className={styles.img} src={project.coverImage} alt={project.title} decoding="async" />
+  )
+
+  if (!linkable) {
+    return (
+      <div className={className} style={style} data-nav-hover={project.title}>
+        {image}
+      </div>
+    )
+  }
+
   return (
     <Link
-      to={`/posters/${project.slug}`}
+      to={`${basePath}/${project.slug}`}
       replace={replace}
       onClick={(e) => setSheetOrigin(e.currentTarget)}
-      className={`${styles.tile} ${visible ? styles.loaded : ''}`}
-      style={{ aspectRatio: `1 / ${ratio}` }}
+      className={className}
+      style={style}
       data-nav-hover={project.title}
       aria-label={project.title}
     >
-      {visible && (
-        <img className={styles.img} src={project.coverImage} alt={project.title} decoding="async" />
-      )}
+      {image}
     </Link>
   )
 }
 
-export default function PosterGrid({ projects, replace = false }) {
-  const columnCount = useColumnCount(true)
+export default function PosterGrid({
+  projects,
+  replace = false,
+  variant = 'posters',
+  linkable = true,
+  basePath = '/posters',
+  revealDelay = REVEAL_DELAY,
+  preloadAhead,
+}) {
+  const logos = variant === 'logos'
+  const gapAllowance = logos ? GAP_ALLOWANCE : PINTEREST_GAP_ALLOWANCE
+  const columnCount = useColumnCount(!logos)
   const ratios = useRatios(projects)
   const gridRef = useRef(null)
   const { width, gap } = useMeasure(gridRef)
@@ -146,8 +170,8 @@ export default function PosterGrid({ projects, replace = false }) {
   // Column layout — depends only on the posters' shapes, so it is fixed.
   const columns = useMemo(
     () =>
-      ratios ? buildColumns(projects, columnCount, ratios, true, PINTEREST_GAP_ALLOWANCE) : null,
-    [projects, columnCount, ratios]
+      ratios ? buildColumns(projects, columnCount, ratios, true, gapAllowance) : null,
+    [projects, columnCount, ratios, gapAllowance]
   )
 
   // Reading order: top of the page first, left to right within a row.
@@ -158,12 +182,12 @@ export default function PosterGrid({ projects, replace = false }) {
       let top = 0
       column.forEach((p) => {
         rows.push({ p, c, top })
-        top += ratios[p.coverImage] + PINTEREST_GAP_ALLOWANCE
+        top += ratios[p.coverImage] + gapAllowance
       })
     })
     rows.sort((a, b) => a.top - b.top || a.c - b.c)
     return rows.map((r) => r.p)
-  }, [columns, ratios])
+  }, [columns, ratios, gapAllowance])
 
   const rank = useMemo(() => new Map(order.map((p, i) => [p.id, i])), [order])
 
@@ -185,7 +209,7 @@ export default function PosterGrid({ projects, replace = false }) {
     let revealed = 0
     let next = 0
     const ready = new Array(order.length).fill(false)
-    const windowSize = columnCount * 2
+    const windowSize = preloadAhead ?? columnCount * 6
 
     const advance = () => {
       if (cancelled || timer || revealed >= order.length || !ready[revealed]) return
@@ -197,7 +221,7 @@ export default function PosterGrid({ projects, replace = false }) {
           pump()
           advance()
         },
-        revealed === 0 ? 0 : REVEAL_DELAY
+        revealed === 0 ? 0 : revealDelay
       )
     }
 
@@ -228,10 +252,10 @@ export default function PosterGrid({ projects, replace = false }) {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [order, columnCount])
+  }, [order, columnCount, revealDelay, preloadAhead])
 
   return (
-    <div ref={gridRef} className={styles.grid}>
+    <div ref={gridRef} className={`${styles.grid} ${logos ? styles.logos : ''}`}>
       {columns && widths
         ? columns.map((column, c) => (
             <div key={c} className={styles.column} style={{ flex: `0 0 ${widths[c]}px` }}>
@@ -242,6 +266,9 @@ export default function PosterGrid({ projects, replace = false }) {
                   ratio={ratios[project.coverImage]}
                   visible={rank.get(project.id) < shown}
                   replace={replace}
+                  linkable={linkable}
+                  basePath={basePath}
+                  solid={logos}
                 />
               ))}
             </div>
@@ -251,7 +278,7 @@ export default function PosterGrid({ projects, replace = false }) {
               {[0, 1, 2].map((r) => (
                 <div
                   key={r}
-                  className={styles.tile}
+                  className={`${styles.tile} ${logos ? styles.solid : ''}`}
                   style={{ aspectRatio: `1 / ${PLACEHOLDER_RATIOS[(c + r) % 3]}` }}
                 />
               ))}

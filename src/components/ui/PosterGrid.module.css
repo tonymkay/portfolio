@@ -13,6 +13,9 @@
   .grid { --gap: 1.25rem; }
 }
 
+/* Logos & Identities keep their own tighter gap, rounder corners, white backing. */
+.logos { --gap: 0.875rem; }
+
 .column {
   display: flex;
   flex: 1 1 0;
@@ -45,6 +48,10 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
+.solid { border-radius: 1.25rem; }
+.solid.loaded { background: #fff; }
+.solid .img { animation-duration: 250ms; }
+
 .img {
   position: absolute;
   inset: 0;
@@ -53,7 +60,7 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  animation: posterIn 700ms ease-out forwards;
+  animation: posterIn 400ms ease-out forwards;
 }
 
 @keyframes posterIn {

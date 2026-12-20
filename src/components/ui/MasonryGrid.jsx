@@ -55,7 +55,7 @@ function useImageRatios(projects) {
 }
 
 // Small allowance per tile for the gap between tiles (as a share of tile width).
-const GAP_ALLOWANCE = 0.04
+export const GAP_ALLOWANCE = 0.04
 export const PINTEREST_GAP_ALLOWANCE = 0.065
 
 // How much a tile sitting out of its natural reading order costs, compared
