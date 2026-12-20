@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
+import { useRef } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
 import PageWrapper from './components/layout/PageWrapper/PageWrapper'
 import WorkLayout from './components/layout/WorkLayout/WorkLayout'
 import Home from './pages/Home/Home'
@@ -30,7 +31,15 @@ function KeyedUxProjectDetail() {
 
 function KeyedPosterDetail() {
   const { slug } = useParams()
-  return <PosterDetail key={slug} />
+  const location = useLocation()
+  const keyRef = useRef({ n: 0, slug })
+  // Thumbnail clicks inside the poster page swap in place (same key, no
+  // remount, no re-animation). Any other arrival remounts so it animates.
+  if (keyRef.current.slug !== slug) {
+    if (!location.state?.fromRelated) keyRef.current.n += 1
+    keyRef.current.slug = slug
+  }
+  return <PosterDetail key={keyRef.current.n} />
 }
 
 export default function AppRouter() {

@@ -93,7 +93,7 @@ export default function PosterDetail() {
                     <Link
                       to={`/posters/${p.slug}`}
                       replace
-                      onClick={(e) => setSheetOrigin(e.currentTarget)}
+                      state={{ fromRelated: true }}
                       data-nav-hover={p.title}
                       aria-label={p.title}
                     >
