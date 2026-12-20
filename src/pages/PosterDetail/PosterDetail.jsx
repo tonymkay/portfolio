@@ -1,5 +1,5 @@
 
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { clearSheetOrigin, getSheetOrigin, setSheetOrigin } from '../../hooks/sheetOrigin'
 import { getPosterBySlug, getRelatedPosters, posterProjects } from '../../data/posters'
@@ -18,7 +18,9 @@ export default function PosterDetail() {
 
   const poster = getPosterBySlug(slug)
   const related = useMemo(() => getRelatedPosters(slug, 4), [slug])
-  const rest = useMemo(() => posterProjects.filter((p) => p.slug !== slug), [slug])
+  // Frozen when the page opens: swapping posters from the thumbnails must not
+  // change (or reload) the grid below. A fresh visit remounts and recomputes.
+  const [rest] = useState(() => posterProjects.filter((p) => p.slug !== slug))
   const imgRef = useRef(null)
 
   // The poster flies from the clicked tile to its place at the top.
