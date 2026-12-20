@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import PageWrapper from './components/layout/PageWrapper/PageWrapper'
 import WorkLayout from './components/layout/WorkLayout/WorkLayout'
 import Home from './pages/Home/Home'
@@ -44,11 +44,13 @@ export default function AppRouter() {
           <Route path="/process"       element={<Process />} />
           <Route path="/contact"       element={<Contact />} />
           <Route path="/work"          element={<Work />} />
+          <Route path="/projects"       element={<Navigate to="/logos" replace />} />
+          <Route path="/logos/:slug"    element={<KeyedProjectDetail />} />
           <Route path="/projects/:slug" element={<KeyedProjectDetail />} />
           <Route path="/posters/:slug"  element={<KeyedPosterDetail />} />
           {/* Both listings share the tab switch and swipe between each other */}
           <Route element={<WorkLayout />}>
-            <Route path="/projects"    element={<Projects />} />
+            <Route path="/logos"       element={<Projects />} />
             {/* The project opens as a sheet over the listing, so it's a child
                 route: the listing stays mounted (and blurred) behind it. */}
             <Route path="/ui-ux"       element={<UxProjects />}>

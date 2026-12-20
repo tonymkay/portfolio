@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import styles from './WorkTabs.module.css'
 
 const tabs = [
-  { label: 'Logos & Identities', to: '/projects' },
+  { label: 'Logos & Identities', to: '/logos' },
   { label: 'UI/UX Design', to: '/ui-ux' },
 ]
 

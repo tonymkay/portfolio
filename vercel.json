@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/projects",
+      "destination": "/logos",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

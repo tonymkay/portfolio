@@ -32,12 +32,12 @@ export const postersCategory = {
 }
 
 export const logosCategory = {
-  id: '/projects',
-  slug: '/projects',
+  id: '/logos',
+  slug: '/logos',
   title: 'Logo Designs',
   minimal: true,
   cursorLabel: 'View Identities',
   covers: [geoLogo, asnLogo, orionLogo],
   coverImage: asnLogo,
-  to: '/projects',
+  to: '/logos',
 }

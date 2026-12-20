@@ -12,7 +12,7 @@ import styles from './Navbar.module.css'
 const { nav, home, siteName, images: pageImages, designer } = siteContent
 const { about, process: processNav, work } = nav
 const uxItem = work.items.find((item) => item.href === '/ui-ux')
-const logosItem = work.items.find((item) => item.href === '/projects')
+const logosItem = work.items.find((item) => item.href === '/logos')
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -26,7 +26,7 @@ const CRUMB_LABELS = {
   '/about': 'About',
   '/process': 'Process',
   '/work': work.label,
-  '/projects': logosItem.label,
+  '/logos': logosItem.label,
   '/ui-ux': uxItem.label,
   '/posters': 'Posters',
   '/contact': 'Contact',
@@ -39,7 +39,7 @@ const labelFor = (path) => {
   const [section, slug] = path.split('/').filter(Boolean)
   if (slug) {
     return (
-      (section === 'projects' && projectTitle(slug)) ||
+      ((section === 'logos' || section === 'projects') && projectTitle(slug)) ||
       (section === 'posters' && getPosterBySlug(slug)?.title) ||
       slug.replace(/-/g, ' ')
     )
@@ -52,7 +52,8 @@ const hierarchyFor = (pathname) => {
   const trail = ['/']
   const [section, slug] = pathname.split('/').filter(Boolean)
   if (!section) return trail
-  if (slug && CRUMB_LABELS[`/${section}`]) trail.push(`/${section}`)
+  const parent = section === 'projects' ? '/logos' : `/${section}`
+  if (slug && CRUMB_LABELS[parent]) trail.push(parent)
   if (!trail.includes(pathname)) trail.push(pathname)
   return trail
 }
@@ -107,7 +108,7 @@ const ROUTE_TITLES = {
   '/process': 'Process',
   '/contact': 'Get in touch',
   '/work': work.label,
-  '/projects': logosItem.label,
+  '/logos': logosItem.label,
   '/ui-ux': uxItem.label,
   '/posters': 'Posters',
 }

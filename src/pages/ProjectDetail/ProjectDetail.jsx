@@ -24,7 +24,7 @@ export default function ProjectDetail() {
   const logo = getLogoBySlug(slug)
   const project = logo ?? getProjectBySlug(slug)
 
-  if (!project) return <Navigate to="/projects" replace />
+  if (!project) return <Navigate to="/logos" replace />
 
   const { title, externalUrl } = project
   const others = logo ? getOtherLogos(slug) : getOtherProjects(slug)

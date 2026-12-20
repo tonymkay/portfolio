@@ -91,14 +91,14 @@ export const siteContent = {
     work: {
       label: 'Work',
       items: [
-        { label: 'Logos & Identities', short: 'Logos & Identities', cta: 'View Identities', href: '/projects', image: navLogosCover },
+        { label: 'Logos & Identities', short: 'Logos & Identities', cta: 'View Identities', href: '/logos', image: navLogosCover },
         { label: 'Posters', short: 'Posters', cta: 'View Posters', href: '/posters', image: navPostersCover },
         { label: 'UI/UX Projects', short: 'UI/UX', cta: 'View UI/UX', href: '/ui-ux', image: navUxCover },
       ],
     },
     links: [
       { label: 'About', href: '/about' },
-      { label: 'Projects', href: '/projects' },
+      { label: 'Logos', href: '/logos' },
       { label: 'UI/UX', href: '/ui-ux' },
       { label: 'Process', href: '/process' },
     ],
