@@ -1,5 +1,5 @@
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { clearSheetOrigin, getSheetOrigin, setSheetOrigin } from '../../hooks/sheetOrigin'
 import { getPosterBySlug, getRelatedPosters, posterProjects } from '../../data/posters'
@@ -7,6 +7,17 @@ import usePageTheme from '../../hooks/usePageTheme'
 import PosterGrid from '../../components/ui/PosterGrid'
 import ClosingCta from '../../components/ui/ClosingCta'
 import styles from './PosterDetail.module.css'
+
+// Images already fetched and decoded, kept by reference so swapping a poster
+// paints complete instead of showing a half-decoded image.
+const warmed = new Map()
+function warm(src) {
+  if (!src || warmed.has(src)) return
+  const im = new Image()
+  im.src = src
+  im.decode?.().catch(() => {})
+  warmed.set(src, im)
+}
 
 // /posters/:slug — the poster on the left; its details and related posters on
 // the right; every other poster in a grid below. Opening a poster from the
@@ -22,6 +33,14 @@ export default function PosterDetail() {
   // change (or reload) the grid below. A fresh visit remounts and recomputes.
   const [rest] = useState(() => posterProjects.filter((p) => p.slug !== slug))
   const imgRef = useRef(null)
+
+  // Warm everything one click away: these four, and each one's own four.
+  useEffect(() => {
+    related.forEach((p) => {
+      warm(p.coverImage)
+      getRelatedPosters(p.slug, 4).forEach((q) => warm(q.coverImage))
+    })
+  }, [related])
 
   // The poster flies from the clicked tile to its place at the top.
   useLayoutEffect(() => {
@@ -75,7 +94,7 @@ export default function PosterDetail() {
               className={styles.poster}
               src={poster.coverImage}
               alt={poster.title}
-              decoding="async"
+              decoding="sync"
             />
           </div>
 
@@ -99,7 +118,7 @@ export default function PosterDetail() {
                       data-nav-hover={p.title}
                       aria-label={p.title}
                     >
-                      <img className={styles.relatedImg} src={p.coverImage} alt={p.title} loading="lazy" decoding="async" />
+                      <img className={styles.relatedImg} src={p.coverImage} alt={p.title} decoding="sync" />
                     </Link>
                   </li>
                 ))}

@@ -71,10 +71,13 @@ const hierarchyFor = (pathname) => {
  */
 const TRAIL_KEY = 'nav-trail'
 
+// "/work/" and "/work" are the same page.
+const stripSlash = (path) => path.replace(/(.)\/+$/, '$1')
+
 const readTrail = () => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(TRAIL_KEY))
-    return Array.isArray(saved) ? saved : []
+    return Array.isArray(saved) ? [...new Set(saved.map(stripSlash))] : []
   } catch {
     return []
   }
@@ -136,7 +139,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [sectionTitle, setSectionTitle] = useState('')
-  const { pathname } = useLocation()
+  const { pathname: rawPathname } = useLocation()
+  const pathname = stripSlash(rawPathname)
   const navigate = useNavigate()
   const pillRef = useRef(null)
 
