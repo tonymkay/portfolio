@@ -3,6 +3,25 @@ import styles from './PanelStory.module.css'
 import VideoModal from './VideoModal'
 import { resolvePanelLabels } from '../../utils/panelLabels'
 
+// Holds a shimmering skeleton until the image arrives, then fades it in
+function PanelImage({ src, alt }) {
+  const [loaded, setLoaded] = useState(false)
+
+  return (
+    <span className={loaded ? styles.frame : `${styles.frame} ${styles.skeleton}`}>
+      <img
+        src={src}
+        alt={alt}
+        loading="eager"
+        // cached images can finish before onLoad is attached
+        ref={(el) => { if (el?.complete) setLoaded(true) }}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
+    </span>
+  )
+}
+
 /**
  * PanelStory — the whole case-study body as a Behance-style stack of
  * full-container-width images. No text, no gap between panels, no
@@ -52,14 +71,14 @@ export default function PanelStory({ panels }) {
               aria-label={`Play video — ${panel.alt}`}
               onClick={() => setActiveVideo(panel)}
             >
-              <img src={panel.src} alt={panel.alt} loading="eager" />
+              <PanelImage key={panel.src} src={panel.src} alt={panel.alt} />
             </button>
           )
         }
 
         return (
           <div key={panel.id} className={styles.panel} style={bg} data-section={labels[i]}>
-            <img src={panel.src} alt={panel.alt} loading="eager" />
+            <PanelImage key={panel.src} src={panel.src} alt={panel.alt} />
           </div>
         )
       })}

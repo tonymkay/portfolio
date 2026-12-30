@@ -11,6 +11,41 @@
   width: 100%;
   height: auto;
   border-radius: 0;
+  opacity: 1;
+  transition: opacity 400ms ease-out;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+}
+
+/* Placeholder while loading — same shimmer as the Posters grid */
+.skeleton {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(255, 255, 255, 0.13) 50%,
+    rgba(255, 255, 255, 0.05) 70%
+  );
+  background-size: 200% 100%;
+  animation: panelShimmer 1.4s linear infinite;
+}
+
+.panel .skeleton img { opacity: 0; }
+
+@keyframes panelShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .panel img { transition: none; }
 }
 
 /* Panel that opens a video pop-up — reset button chrome, keep image layout */
