@@ -36,7 +36,7 @@ export const siteContent = {
   siteName: 'Murimi',
   siteTagline: 'Identity Designer & Strategist',
   siteUrl: 'https://murimi.me',
-  copyrightYear: '2026',
+  copyrightYear: new Date().getFullYear(),
 
   // ---------- Page Images ----------
   images: {
